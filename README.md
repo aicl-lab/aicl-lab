@@ -142,7 +142,8 @@ GitHub topics 三处同步。
   cudaEvent 基准替代，失败证据保留）；该数字与 3060/5070 Ti 仅并列，不作前后对比。
   2026-11-29 又入库四项 decode 小 kernel 边界融合证据：add+RMSNorm、Q/K/V bias、
   paged K/V scatter/gather；各项均有 fused/separate 等价测试与 CUDA Graph 孤立链
-  microbenchmark，但均不外推端到端 TPOT。
+  microbenchmark，但均不外推端到端 TPOT。paged decode 默认已翻正为 direct+split-KV=8，
+  依据 RTX 4090 kernel sweep；split>1 不承诺与旧单遍逐位相同。
   2026-11-06 compute-sanitizer 首次全绿：racecheck 曾定位 block-reduce
   缺收尾屏障的真实竞态（SASS 证实，修复后 0 hazards、门禁 252/252、
   TPOT +0.1%），并加固了旧 build 缓存静默退回 sm_52 的 CMake 陷阱。
