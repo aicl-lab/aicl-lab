@@ -135,7 +135,7 @@ GitHub topics 三处同步。
   [ncu decode 归因与汇总 CSV](https://github.com/holtwood-systems/tiny-llm/blob/master/docs/performance/results/2026-10-26-ncu-decode-profile.md)；
   前者不是远端持续 GPU CI，后者不代替完整 timeline。direct paged decode /
   split-KV 已实现并有 [RTX 5070 Ti kernel 原始结果](https://github.com/holtwood-systems/tiny-llm/blob/master/docs/performance/results/2026-09-15-rtx5070ti-splitkv.md)
-  与 raw 重算工具；默认仍为 legacy、split 关闭，kernel 数字不外推 TPOT/Serving 收益。
+  与 raw 重算工具；这些是默认翻转前的历史 kernel 证据，kernel 数字不外推 TPOT/Serving 收益。
   2026-11-05 修复 CUDA arch 守护失效（compute_52 PTX 被驱动 550 拒 JIT、
   kernel 全静默不跑）后，sm_89 原生门禁 252/252、0 skip，并入库 RTX 4090
   decode 基线（graphs TPOT 2.267ms/441 tok/s；ncu 因宿主权限不可用，
@@ -143,7 +143,8 @@ GitHub topics 三处同步。
   2026-11-29 又入库四项 decode 小 kernel 边界融合证据：add+RMSNorm、Q/K/V bias、
   paged K/V scatter/gather；各项均有 fused/separate 等价测试与 CUDA Graph 孤立链
   microbenchmark，但均不外推端到端 TPOT。paged decode 默认已翻正为 direct+split-KV=8；连续布局 batch split-KV attention 批化在合成大几何 FFI batch graph 口径为 1.326×，
-  依据 RTX 4090 kernel sweep；split>1 不承诺与旧单遍逐位相同。
+  依据 RTX 4090 kernel sweep；split>1 不承诺与旧单遍逐位相同。small-M W8A16
+  preload/vec4/split-warp 审计已审慎否决：热 cache 单形状收益不能迁移到冷权重组合链或合成 FFI。
   2026-11-06 compute-sanitizer 首次全绿：racecheck 曾定位 block-reduce
   缺收尾屏障的真实竞态（SASS 证实，修复后 0 hazards、门禁 252/252、
   TPOT +0.1%），并加固了旧 build 缓存静默退回 sm_52 的 CMake 陷阱。
