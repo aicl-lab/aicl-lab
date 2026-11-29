@@ -21,7 +21,7 @@ C++/CUDA 把 GGUF 权重一路写到 token 生成的推理引擎，配上 Rust s
 
 | 项目 | 一句话定位 | 核心数字 |
 |------|------------|----------|
-| [tiny-llm](../tiny-llm) | CUDA 原生 C++ 推理引擎：GGUF → W8A16 → decode，显式/分页 KV | CUDA Graphs TPOT **-37.2%**、RTX 4090 基线 2.267 ms/token（441 tok/s）、RTX 4090 门禁 274/274、compute-sanitizer 全绿 |
+| [tiny-llm](../tiny-llm) | CUDA 原生 C++ 推理引擎：GGUF → W8A16 → decode，显式/分页 KV | CUDA Graphs TPOT **-37.2%**、RTX 4090 基线 2.267 ms/token（441 tok/s）、RTX 4090 门禁 274/274、compute-sanitizer 关键路径全绿 |
 | [paged-serving](../paged-serving) | Rust serving 控制面：Paged KV + continuous batching + HTTP/SSE | 3 并发 e2e 与 llama.cpp greedy 对齐、cargo 301 passed / 1 ignored（11-08）、4090 closed-loop c1–c8 收敛 ~300 tok/s |
 | [cuflash](../cuflash) | CUDA C++ FlashAttention 前后向（WMMA、FlashDecoding） | FP32/FP16/BF16、causal 边界块跳过、RTX 4090 串行/并行 ctest 71/71（1 skip）、compute_D kernel-only 2.34×–3.11× |
 | [trifuse](../trifuse) | Triton 融合算子 + `torch.library` 集成 | RTX 4090 复测：rmsnorm_rope 914.8 GB/s（逻辑带宽）、gated_mlp 132.2 TFLOPS、pytest 133/133（bf16 oracle 已修正） |
