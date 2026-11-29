@@ -21,7 +21,7 @@ C++/CUDA 把 GGUF 权重一路写到 token 生成的推理引擎，配上 Rust s
 
 | 项目 | 一句话定位 | 核心数字 |
 |------|------------|----------|
-| [tiny-llm](../tiny-llm) | CUDA 原生 C++ 推理引擎：GGUF → W8A16 → decode，显式/分页 KV | CUDA Graphs TPOT **-37.2%**、RTX 4090 基线 2.267 ms/token（441 tok/s）、门禁 252/252、compute-sanitizer 全绿 |
+| [tiny-llm](../tiny-llm) | CUDA 原生 C++ 推理引擎：GGUF → W8A16 → decode，显式/分页 KV | CUDA Graphs TPOT **-37.2%**、RTX 4090 基线 2.267 ms/token（441 tok/s）、RTX 4090 门禁 274/274、compute-sanitizer 全绿 |
 | [paged-serving](../paged-serving) | Rust serving 控制面：Paged KV + continuous batching + HTTP/SSE | 3 并发 e2e 与 llama.cpp greedy 对齐、cargo 301 passed / 1 ignored（11-08）、4090 closed-loop c1–c8 收敛 ~300 tok/s |
 | [cuflash](../cuflash) | CUDA C++ FlashAttention 前后向（WMMA、FlashDecoding） | FP32/FP16/BF16、causal 边界块跳过、串行 ctest 71/71（1 skip） |
 | [trifuse](../trifuse) | Triton 融合算子 + `torch.library` 集成 | RTX 4090 复测：rmsnorm_rope 914.8 GB/s（逻辑带宽）、gated_mlp 132.2 TFLOPS、pytest 133/133（bf16 oracle 已修正） |
@@ -140,6 +140,9 @@ GitHub topics 三处同步。
   kernel 全静默不跑）后，sm_89 原生门禁 252/252、0 skip，并入库 RTX 4090
   decode 基线（graphs TPOT 2.267ms/441 tok/s；ncu 因宿主权限不可用，
   cudaEvent 基准替代，失败证据保留）；该数字与 3060/5070 Ti 仅并列，不作前后对比。
+  2026-11-29 又入库四项 decode 小 kernel 边界融合证据：add+RMSNorm、Q/K/V bias、
+  paged K/V scatter/gather；各项均有 fused/separate 等价测试与 CUDA Graph 孤立链
+  microbenchmark，但均不外推端到端 TPOT。
   2026-11-06 compute-sanitizer 首次全绿：racecheck 曾定位 block-reduce
   缺收尾屏障的真实竞态（SASS 证实，修复后 0 hazards、门禁 252/252、
   TPOT +0.1%），并加固了旧 build 缓存静默退回 sm_52 的 CMake 陷阱。
