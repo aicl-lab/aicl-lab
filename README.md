@@ -23,7 +23,7 @@ C++/CUDA 把 GGUF 权重一路写到 token 生成的推理引擎，配上 Rust s
 |------|------------|----------|
 | [tiny-llm](../tiny-llm) | CUDA 原生 C++ 推理引擎：GGUF → W8A16 → decode，显式/分页 KV | CUDA Graphs TPOT **-37.2%**、RTX 4090 基线 2.267 ms/token（441 tok/s）、RTX 4090 门禁 274/274、compute-sanitizer 全绿 |
 | [paged-serving](../paged-serving) | Rust serving 控制面：Paged KV + continuous batching + HTTP/SSE | 3 并发 e2e 与 llama.cpp greedy 对齐、cargo 301 passed / 1 ignored（11-08）、4090 closed-loop c1–c8 收敛 ~300 tok/s |
-| [cuflash](../cuflash) | CUDA C++ FlashAttention 前后向（WMMA、FlashDecoding） | FP32/FP16/BF16、causal 边界块跳过、串行 ctest 71/71（1 skip） |
+| [cuflash](../cuflash) | CUDA C++ FlashAttention 前后向（WMMA、FlashDecoding） | FP32/FP16/BF16、causal 边界块跳过、RTX 4090 串行/并行 ctest 71/71（1 skip）、compute_D kernel-only 2.34×–3.11× |
 | [trifuse](../trifuse) | Triton 融合算子 + `torch.library` 集成 | RTX 4090 复测：rmsnorm_rope 914.8 GB/s（逻辑带宽）、gated_mlp 132.2 TFLOPS、pytest 133/133（bf16 oracle 已修正） |
 | [cuda-foundations](../cuda-foundations) | CUDA 工程学习阶梯：SGEMM → 推理组件 | 261/261 测试 |
 | [cpp-high-performance-guide](../cpp-high-performance-guide) | C++20 性能工程教学：内存/SIMD/并发/NUMA/GEMM | CI 119/119 |
@@ -163,8 +163,9 @@ GitHub topics 三处同步。
   显存干扰下 c1/c4/c8 未收敛，独占复测 c1–c8 全收敛、~300 tok/s 饱和。
 - **cuflash**：FlashAttention 前后向 FP32/FP16/BF16，FP16/BF16 前向接 WMMA；
   修复 grid.y 65535 越界（B*H>65535 回归测试）并加入 causal 边界块跳过优化；
-  RTX 3060 Laptop **2026-08-23 快照 81/81 项测试通过**（可选 PyTorch 集成 1 项跳过）；
-  CI（CPU，2026-10-19）：RapidCheck 套件 **81/81**、常规套件 **71/71**。
+  RTX 4090 串行/并行 ctest **71/71**（可选 PyTorch 集成 1 项跳过）；`compute_D`
+  改 warp-row 合并访存后隔离 kernel microbenchmark **2.34×–3.11×**，但不外推端到端
+  backward；head_dim=128 WMMA large-tile 因小序列与部分 causal shape 退化被审慎否决。
 - **trifuse**：Triton SGEMM + `torch.library`（`torch.ops.trifuse.*`）
   注册三个自定义算子；CI（CPU，2026-10-19，hypothesis ci 档）
   **65 passed / 66 skipped**；RTX 3060 Laptop **123/123 passed**
