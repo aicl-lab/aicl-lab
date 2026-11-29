@@ -24,7 +24,7 @@ C++/CUDA 把 GGUF 权重一路写到 token 生成的推理引擎，配上 Rust s
 | [tiny-llm](../tiny-llm) | CUDA 原生 C++ 推理引擎：GGUF → W8A16 → decode，显式/分页 KV | CUDA Graphs TPOT **-37.2%**、RTX 4090 基线 2.267 ms/token（441 tok/s）、门禁 252/252、compute-sanitizer 全绿 |
 | [paged-serving](../paged-serving) | Rust serving 控制面：Paged KV + continuous batching + HTTP/SSE | 3 并发 e2e 与 llama.cpp greedy 对齐、cargo 301 passed / 1 ignored（11-08）、4090 closed-loop c1–c8 收敛 ~300 tok/s |
 | [cuflash](../cuflash) | CUDA C++ FlashAttention 前后向（WMMA、FlashDecoding） | FP32/FP16/BF16、causal 边界块跳过、串行 ctest 71/71（1 skip） |
-| [trifuse](../trifuse) | Triton 融合算子 + `torch.library` 集成 | RTX 4090 复测：rmsnorm_rope 最高 437.5 GB/s、gated_mlp 30.8 TFLOPS、pytest 133/133（bf16 oracle 已修正） |
+| [trifuse](../trifuse) | Triton 融合算子 + `torch.library` 集成 | RTX 4090 复测：rmsnorm_rope 最高 437.5 GB/s、gated_mlp 132.2 TFLOPS、pytest 133/133（bf16 oracle 已修正） |
 | [cuda-foundations](../cuda-foundations) | CUDA 工程学习阶梯：SGEMM → 推理组件 | 261/261 测试 |
 | [cpp-high-performance-guide](../cpp-high-performance-guide) | C++20 性能工程教学：内存/SIMD/并发/NUMA/GEMM | CI 119/119 |
 | [kvtier](../kvtier) | SGLang HiCache KV tiering 上游研究 | 单卡 L2 回载：配对 R/P TTFT 比中位 0.215（3060）/ 0.375（4090） |
